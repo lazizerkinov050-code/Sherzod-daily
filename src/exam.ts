@@ -1,0 +1,41 @@
+// Pure logic for exam preparation: countdown, spaced repetition and mock-test scores.
+import { addDays, diffDays } from './lib';
+export type Exam = { id: string; name: string; date: string; createdAt: number };
+export type Review = { box: number; due: string; seen: number };
+export type WordCard = Review & { id: string; word: string; meaning: string; example: string; createdAt: number };
+export type Mistake = Review & { id: string; exam: 'ielts'|'sat'; topic: string; question: string; mine: string; right: string; why: string; date: string };
+export type Score = { id: string; exam: 'ielts'|'sat'; date: string; parts: number[]; total: number; note: string; createdAt: number };
+
+// Days to wait before asking again, by box. A wrong answer goes back to box 0 and is asked again today.
+export const WAIT = [0, 1, 3, 7, 14, 30];
+export const LEARNED = 5;
+export const answer = <T extends Review>(item: T, knew: boolean, today: string, at: number): T => {
+  const box = knew ? Math.min(LEARNED, item.box + 1) : 0;
+  return { ...item, box, due: addDays(today, WAIT[box]), seen: at };
+};
+export const dueList = <T extends Review>(items: T[], today: string) => items.filter(x => x.due <= today).sort((a, b) => a.seen - b.seen);
+
+export const EXAMS = {
+  ielts: { name: 'IELTS', parts: ['Listening', 'Reading', 'Writing', 'Speaking'], min: 0, max: 9, step: .5 },
+  sat: { name: 'SAT', parts: ['Reading and Writing', 'Math'], min: 200, max: 800, step: 10 },
+} as const;
+export const validPart = (exam: 'ielts'|'sat', v: number) => { const e = EXAMS[exam]; return Number.isFinite(v) && v >= e.min && v <= e.max && Math.abs(v / e.step - Math.round(v / e.step)) < 1e-9; };
+// IELTS overall is the average of four bands rounded to the nearest half (.25 and .75 round up); SAT is the sum.
+export const totalScore = (exam: 'ielts'|'sat', parts: number[]) => {
+  const sum = parts.reduce((a, b) => a + b, 0);
+  return exam === 'sat' ? sum : Math.floor(sum / parts.length * 2 + .5) / 2;
+};
+export const scoresOf = (list: Score[], exam: 'ielts'|'sat') => list.filter(s => s.exam === exam).sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt);
+export const daysLeft = (date: string, today: string) => diffDays(date, today);
+// One "word - meaning" (or tab / = / :) pair per line.
+export const parseWords = (text: string) => text.split('\n').map(line => {
+  const m = line.trim().match(/^(.+?)(?:\t+|\s+[-–—]\s+|\s*[=:]\s+|\s*=\s*)(.+)$/);
+  return m ? { word: m[1].trim().slice(0, 120), meaning: m[2].trim().slice(0, 500) } : null;
+}).filter((x): x is { word: string; meaning: string } => !!x);
+
+export const STARTER: [string, string][] = [
+  ['analyze', 'tahlil qilmoq'], ['approach', 'yondashuv'], ['assume', 'taxmin qilmoq'], ['benefit', 'foyda'], ['consequence', 'oqibat'],
+  ['contribute', 'hissa qo‘shmoq'], ['decline', 'pasaymoq, kamaymoq'], ['evidence', 'dalil'], ['significant', 'muhim, sezilarli'], ['increase', 'oshmoq, ko‘paymoq'],
+  ['indicate', 'ko‘rsatmoq, anglatmoq'], ['environment', 'atrof-muhit'], ['require', 'talab qilmoq'], ['maintain', 'saqlab turmoq'], ['obtain', 'qo‘lga kiritmoq'],
+  ['previous', 'oldingi'], ['various', 'turli xil'], ['achieve', 'erishmoq'], ['solution', 'yechim'], ['research', 'tadqiqot'],
+];

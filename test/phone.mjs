@@ -1,0 +1,26 @@
+// Checks the installable phone build over a local web server: node test/phone.mjs <screenshot dir>
+import { createRequire } from 'node:module'; import { readFileSync, mkdirSync, existsSync } from 'node:fs'; import { createServer } from 'node:http'; import assert from 'node:assert/strict';
+const { chromium, devices } = createRequire('/opt/npm-tools/node_modules/')('playwright');
+const shot = process.argv[2]; mkdirSync(shot, { recursive: true });
+const types = { xml: 'application/xml', jpg: 'image/jpeg', txt: 'text/plain', html: 'text/html; charset=utf-8', js: 'text/javascript', png: 'image/png', webmanifest: 'application/manifest+json' };
+const server = createServer((q, r) => { const name = new URL(q.url, 'http://x').pathname.slice(1) || 'index.html', file = 'dist/phone/' + name;
+  if (name.includes('..') || !existsSync(file)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': types[name.split('.').pop()] }); r.end(readFileSync(file)); });
+await new Promise(ok => server.listen(0, '127.0.0.1', ok)); const url = `http://localhost:${server.address().port}/`;
+const browser = await chromium.launch(), ctx = await browser.newContext({ ...devices['Pixel 7'], timezoneId: 'Asia/Tashkent', acceptDownloads: true });
+const p = await ctx.newPage(), errors = []; p.on('pageerror', e => errors.push(e.message)); p.on('console', m => m.type() === 'error' && !/ERR_INTERNET|Failed to load/.test(m.text()) && errors.push(m.text()));
+const outside = []; p.on('request', r => !r.url().startsWith(url) && !/^(blob|data):/.test(r.url()) && outside.push(r.url()));
+const step = async (n, f) => { try { await f(); console.log('PASS', n); } catch (e) { console.log('FAIL', n, e.message.split('\n').slice(0, 6).join(' | ')); process.exitCode = 1; } };
+const go = async id => { await p.evaluate(h => { location.hash = h; }, id); await p.waitForTimeout(500); };
+await p.goto(url); await p.waitForSelector('.hero');
+await step('name on screen, no preview notice', async () => { assert.match(await p.title(), /^Sherzod Daily/); const h = await p.locator('.hero').innerText(); assert.match(h, /sherzod daily/i); assert.match(h, /Sherzod/); assert.equal(await p.getByText('Preview mode').count(), 0); await p.waitForTimeout(1500); await p.screenshot({ path: `${shot}/phone-home.png` }); });
+await step('search tags', async () => { assert.equal(await p.locator('head meta[name=google-site-verification]').getAttribute('content'), '4Gzn2Yj9yAOfogxOVktDfRgJ8Heub86aOIUYZFNYt54'); assert.equal(await p.locator('head link[rel=canonical]').getAttribute('href'), 'https://genuine-stardust-2552c0.netlify.app/'); });
+await step('installable', async () => { await p.evaluate(() => navigator.serviceWorker.ready.then(() => 1)); const cdp = await ctx.newCDPSession(p);
+  const m = await cdp.send('Page.getAppManifest'); assert.deepEqual(m.errors, []); const i = await cdp.send('Page.getInstallabilityErrors'); assert.deepEqual(i.installabilityErrors.filter(x => x.errorId !== 'in-incognito'), []);
+  for (const f of ['icon-192.png', 'icon-512.png', 'maskable-192.png', 'maskable-512.png', 'privacy.html', 'robots.txt', 'sitemap.xml', 'bg-mountain.jpg', 'bg-sea.jpg', 'bg-beach.jpg', 'bg-night.jpg']) assert.equal((await p.request.get(url + f)).status(), 200, f); });
+await step('saves data and works offline', async () => { await p.locator('.quick input').first().fill('Telefon vazifasi'); await p.keyboard.press('Enter'); await p.waitForTimeout(2500);
+  await ctx.setOffline(true); await p.reload(); await p.waitForSelector('.hero'); await go('tasks'); assert.equal(await p.locator('.task', { hasText: 'Telefon vazifasi' }).count(), 1); await p.waitForFunction(() => document.querySelector('.backdrop img')?.naturalWidth > 1000, null, { timeout: 5000 }); await ctx.setOffline(false); });
+await step('file download', async () => { await go('preferences'); const [d] = await Promise.all([p.waitForEvent('download', { timeout: 5000 }), p.getByRole('button', { name: 'Tasks (CSV)' }).click()]); assert.equal(d.suggestedFilename(), 'sherzod-daily-tasks.csv'); assert.match(readFileSync(await d.path(), 'utf8'), /Telefon vazifasi/); });
+await step('phone notices and no sideways scroll', async () => { assert.match(await p.locator('main').innerText(), /stored only on this device/); await go('assistant'); assert.match(await p.locator('main').innerText(), /not available in the phone version/);
+  for (const id of ['dashboard','tasks','planner','calendar','goals','habits','focus','exams','notes','analytics','reports','assistant','preferences']) { await go(id); const w = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert.ok(w <= 0, id + ' ' + w); } });
+await step('no errors, no outside requests', async () => { assert.deepEqual(errors, []); assert.deepEqual(outside, []); });
+await browser.close(); server.close();

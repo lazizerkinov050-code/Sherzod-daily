@@ -1,0 +1,53 @@
+SHERZOD DAILY: telefonga o'rnatish va Play Market'ga chiqarish
+
+A) BEPUL: telefonga o'rnatish (Play Market shart emas)
+1. Kompyuterda https://app.netlify.com/drop sahifasini oching.
+2. sherzod-daily-sayt.zip faylini oynaga sudrab tashlang.
+3. Bepul akkaunt ochib saytni o'zingizga biriktiring (claim). Akkauntsiz yuklangan sayt vaqtinchalik parol bilan yopiq turadi.
+   Sayt hammaga ochiq (public) ekanini tekshiring.
+4. Netlify bergan manzilni (masalan, https://....netlify.app) telefonda oching.
+   Android (Chrome): menyu (uch nuqta) > "Ilovani o'rnatish" yoki "Bosh ekranga qo'shish".
+   iPhone (Safari): "Ulashish" > "Bosh ekranga qo'shish".
+
+GOOGLE QIDIRUVIDA CHIQISHI UCHUN (bepul)
+1. Avval A bo'limini bajaring: sayt hammaga ochiq bo'lishi shart.
+2. https://search.google.com/search-console sahifasiga Google akkauntingiz bilan kiring.
+3. "URL prefix" turini tanlab, sayt manzilini kiriting.
+4. Tasdiqlashda "HTML tag" usulini tanlang. Berilgan <meta name="google-site-verification" ...> qatorini
+   index.html ichida <head> dan keyin qo'ying (yoki Claude'ga yuboring), saytni qayta yuklang va "Verify" bosing.
+   Bu qatorni keyin ham o'chirmang.
+5. Yuqoridagi qidiruv qatoriga sayt manzilini yozing (URL inspection) > "Request indexing".
+6. Kuting: bir necha kundan bir necha haftagacha. Google chiqarishga kafolat bermaydi.
+   Boshqa sahifalarda (Telegram kanal, ijtimoiy tarmoq profili) sayt havolasini qo'yish yordam beradi.
+
+SAYTNI YANGILASH
+- Qo'lda: yangi zip'ni arxivdan chiqaring > Netlify loyiha sahifasida o'ng tepadagi "Drop new files" > papkani tashlang > "Live" bo'lishini kuting.
+- Telefonda internet yoqilgan holda ilovani yopib qayta oching. Qayta o'rnatish shart emas.
+- Yangi fon ko'rinmasa: Sozlamalar > Tashqi ko'rinish > "Kun vaqtiga qarab".
+
+B) PLAY MARKET
+Kerak bo'ladi:
+- yosh 18+ (kichik bo'lsangiz, akkauntni ota-onangiz ochib, o'zi yuritishi kerak);
+- bir martalik 25 AQSh dollari (prepaid karta qabul qilinmaydi);
+- shaxsni tasdiqlash va Android telefon;
+- yangi shaxsiy akkaunt uchun: kamida 12 sinovchi, 14 kun uzluksiz yopiq sinov.
+
+1. Avval A bo'limini bajaring.
+2. Maxfiylik sahifasidagi aloqa emailini yozing: privacy.html ichidagi EMAILINGIZNI_YOZING so'zini almashtirib, saytni qayta yuklang.
+3. https://www.pwabuilder.com saytiga sayt manzilini kiriting > Package for stores > Android.
+   Package ID masalan: uz.sherzod.daily (chiqqandan keyin o'zgartirib bo'lmaydi).
+4. Yuklangan paketda .aab fayli, imzo kaliti (signing key) va assetlinks.json bo'ladi.
+   Imzo kaliti va parollarini xavfsiz joyda saqlang, internetga yuklamang.
+5. https://play.google.com/console da akkaunt oching, yangi ilova yarating, .aab faylini yopiq sinov (Closed testing) bo'limiga yuklang.
+6. Play Console'dagi "App signing" bo'limidan SHA-256 barmoq izini nusxalab, assetlinks.json ichiga qo'shing.
+   Faylni sayt ichida .well-known/assetlinks.json manziliga joylab, saytni qayta yuklang.
+   Aks holda ilova tepasida brauzer manzil qatori ko'rinib qoladi.
+7. Do'kon sahifasini to'ldiring: nom, tavsif, belgi (icon-512.png), 1024x500 rasm, telefon skrinshotlari,
+   maxfiylik havolasi (https://SAYTINGIZ/privacy.html), Data safety va yosh reytingi so'rovnomalari.
+8. 12 sinovchi 14 kun qatnashgach, "Production access" so'rang.
+
+BILIB QO'YING
+- Telefon versiyasida ma'lumot faqat shu telefonda saqlanadi, boshqa qurilma bilan sinxronlanmaydi.
+- AI yordamchi va fayl biriktirish telefon versiyasida ishlamaydi.
+- Eslatmalar faqat ilova ochiq turganda ishlaydi.
+- Avvalgi havoladagi ma'lumotni ko'chirish: Sozlamalar > zaxira nusxani yuklab olish, keyin telefonda qayta yuklash (import).
