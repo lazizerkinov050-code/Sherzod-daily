@@ -7,7 +7,7 @@ import { store } from './store';
 import { translate } from './i18n';
 import { Sky, Candles } from './vibe';
 import { Exams, showStudyTab } from './study';
-import { Backdrop, isScene, resolveBg, SCENE_LOOK } from './scene';
+import { Backdrop, resolveBg, SCENE_LOOK, useScenes, sceneForTime, isPicture } from './scene';
 import { stopSound, soundState, onSound } from './sound';
 import { Ctx, useApp, Modal, Field, Empty, catOf, priOf } from './ui';
 import type { App as AppCtx, Editing } from './ui';
@@ -112,7 +112,10 @@ function Root() {
   useEffect(() => { const h = () => setPage(pageFromHash()); window.addEventListener('hashchange', h); return () => window.removeEventListener('hashchange', h); }, []);
   // The dashboard shows seconds; other pages only need to notice minute changes.
   useEffect(() => { const tick = () => setNow(Date.now()); tick(); const h = setInterval(tick, page === 'dashboard' ? 1000 : 10000); document.addEventListener('visibilitychange', tick); return () => { clearInterval(h); document.removeEventListener('visibilitychange', tick); }; }, [page]);
-  const bg = resolveBg(S.bg, time), scene = isScene(bg) ? SCENE_LOOK[bg] : null;
+  const photos = useScenes();
+  // A chosen photo lives on one device only; elsewhere the pictures follow the time of day.
+  const wanted = resolveBg(S.bg, time), bg = wanted === 'own' && photos.ready && !photos.custom('own') ? sceneForTime(time) : wanted;
+  const scene = isPicture(bg) ? SCENE_LOOK[bg] : null;
   useEffect(() => {
     const r = document.documentElement;
     // The moon scene is always dark. Nature scenes pick light or dark to suit the picture unless the person chose one.
@@ -120,8 +123,9 @@ function Root() {
     mode ? r.setAttribute('data-pref', mode) : r.removeAttribute('data-pref');
     const own = S.accent !== 'indigo' ? '' : bg === 'moon' ? '#ff9d1f' : scene ? scene.accent : '';
     r.style.setProperty('--accent-base', own || (ACCENTS.find(a => a[0] === S.accent) || ACCENTS[0])[1]);
+    r.style.setProperty('--glass-a', `${Math.round(94 - S.clear * .7)}%`);
     r.lang = S.lang; r.setAttribute('data-bg', bg); r.toggleAttribute('data-scene', !!scene);
-  }, [S.theme, S.accent, S.lang, bg]);
+  }, [S.theme, S.accent, S.lang, S.clear, bg]);
   const sound = useSyncExternalStore(onSound, soundState);
 
   const editTask = (p: Partial<Task> = {}) => { const old = p.id ? data.tasks[p.id] : null; setEditing({ kind: 'task', item: old || L.newTask({ date: today, ...p }), isNew: !old }); };
@@ -230,7 +234,7 @@ function Root() {
 
   return <Ctx.Provider value={app}>
     {bg === 'moon' && <Sky />}
-    {isScene(bg) && <Backdrop id={bg} />}
+    {isPicture(bg) && <Backdrop id={bg} />}
     <div className={'shell' + (S.collapsed ? ' collapsed' : '')}>
       <aside className="side">
         <div className="brand"><span className="logo"><LuCheck /></span><strong>Sherzod Daily</strong></div>

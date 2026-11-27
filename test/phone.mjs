@@ -13,6 +13,8 @@ const step = async (n, f) => { try { await f(); console.log('PASS', n); } catch 
 const go = async id => { await p.evaluate(h => { location.hash = h; }, id); await p.waitForTimeout(500); };
 await p.goto(url); await p.waitForSelector('.hero');
 await step('name on screen, no preview notice', async () => { assert.match(await p.title(), /^Sherzod Daily/); const h = await p.locator('.hero').innerText(); assert.match(h, /sherzod daily/i); assert.match(h, /Sherzod/); assert.equal(await p.getByText('Preview mode').count(), 0); await p.waitForTimeout(1500); await p.screenshot({ path: `${shot}/phone-home.png` }); });
+await step('the picture is really visible behind the app', async () => { const look = () => p.screenshot({ clip: { x: 0, y: 70, width: 12, height: 600 } });
+  const on = await look(); await p.evaluate(() => { document.querySelector('.backdrop').style.visibility = 'hidden'; }); const off = await look(); await p.evaluate(() => { document.querySelector('.backdrop').style.visibility = ''; }); assert.ok(!on.equals(off), 'hiding the picture changes nothing'); });
 await step('search tags', async () => { assert.equal(await p.locator('head meta[name=google-site-verification]').getAttribute('content'), '4Gzn2Yj9yAOfogxOVktDfRgJ8Heub86aOIUYZFNYt54'); assert.equal(await p.locator('head link[rel=canonical]').getAttribute('href'), 'https://genuine-stardust-2552c0.netlify.app/'); });
 await step('installable', async () => { await p.evaluate(() => navigator.serviceWorker.ready.then(() => 1)); const cdp = await ctx.newCDPSession(p);
   const m = await cdp.send('Page.getAppManifest'); assert.deepEqual(m.errors, []); const i = await cdp.send('Page.getInstallabilityErrors'); assert.deepEqual(i.installabilityErrors.filter(x => x.errorId !== 'in-incognito'), []);

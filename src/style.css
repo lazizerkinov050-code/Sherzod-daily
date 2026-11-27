@@ -381,12 +381,15 @@ body:has(.vibe) .sky .moon { display: none; }
 :root[data-scene][data-pref="dark"] { --bg: #0b0f22; --surface: #141a33; --surface-2: #232b4d; --fg: #f6f7ff; --muted: #c0c8e6; --line: #2e3761; --line-2: #46528a; --on-accent: #12121f; }
 :root[data-bg="beach"][data-pref="dark"] { --bg: #1c0f2b; --surface: #2a1740; --surface-2: #432455; --fg: #fff6f2; --muted: #e0c3d6; --line: #4c2a60; --line-2: #6d3f80; }
 :root[data-scene][data-pref="light"] { --muted: #47536b; --on-accent: #ffffff; }
-:root[data-scene] { --glass: color-mix(in srgb, var(--surface) 80%, transparent); --glass-line: color-mix(in srgb, var(--fg) 13%, transparent); }
+:root[data-scene] { --glass: color-mix(in srgb, var(--surface) var(--glass-a, 56%), transparent); --glass-line: color-mix(in srgb, var(--fg) 13%, transparent); }
 :root[data-scene] :is(.side, .top, .tabbar) { background: color-mix(in srgb, var(--surface) 72%, transparent); }
 :root[data-scene] .save-state:not(:empty) { width: max-content; margin-left: auto; margin-top: 12px; padding: 3px 10px; min-height: 0; border-radius: 20px; background: var(--glass); }
 :root[data-scene] .btn:not(.primary):not(.ghost) { background: color-mix(in srgb, var(--surface) 86%, transparent); }
 .bgs i { background-size: cover; background-position: center; }
-.photo-row .thumb { width: 64px; }
+:root[data-scene] .card .tile { background-color: color-mix(in srgb, var(--surface) calc(var(--glass-a, 56%) * .6), transparent); }
+:root[data-bg="own"] .backdrop::after { background: color-mix(in srgb, var(--bg) 18%, transparent); }
+/* Phones: cards fill the width, so the dashboard opens with a clear view of the picture. */
+@media (max-width: 700px) { :root[data-scene] .dash { padding-top: 30vh; } }
 
 /* sounds */
 .sounds { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }

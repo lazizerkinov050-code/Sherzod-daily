@@ -21,7 +21,7 @@ export type Settings = {
   theme: 'system'|'light'|'dark'; bg: string; accent: string; weekStart: number; cats: Tag[]; pris: Tag[];
   dayStart: string; dayEnd: string; planAt: string; reviewAt: string; weeklyDay: number;
   nDeadline: boolean; nOverdue: boolean; nStart: boolean; nPlan: boolean; nReview: boolean; nWeekly: boolean; sound: boolean; goalIelts: number; goalSat: number;
-  focus: number; short: number; long: number; widgets: string[]; hidden: string[]; collapsed: boolean;
+  clear: number; focus: number; short: number; long: number; widgets: string[]; hidden: string[]; collapsed: boolean;
 };
 export type Notice = { key: string; at: number; title: string; body: string; read: boolean; go: string };
 export type Timer = { id: string; mode: 'focus'|'short'|'long'|'custom'; total: number; left: number; endAt: number; running: boolean; taskId: string; startedAt: number };
@@ -29,7 +29,7 @@ export type Timer = { id: string; mode: 'focus'|'short'|'long'|'custom'; total: 
 export const CAT_COLORS = ['#2a78d6','#1baf7a','#eda100','#4a3aa7','#e34948','#e87ba4','#eb6834','#008300'];
 export const DEFAULTS: Settings = {
   id: 'main', name: 'Sherzod', avatar: '', lang: 'en', tz: 'Asia/Tashkent', dateFmt: 'long', h24: true,
-  theme: 'system', bg: 'auto', accent: 'indigo', weekStart: 1,
+  theme: 'system', bg: 'auto', clear: 55, accent: 'indigo', weekStart: 1,
   cats: ['Study','Work','Health','Personal','Finance','Family'].map((name, i) => ({ id: name.toLowerCase(), name, color: CAT_COLORS[i] })),
   pris: [ {id:'low',name:'Low',color:'#7c8698'}, {id:'medium',name:'Medium',color:'#2a78d6'}, {id:'high',name:'High',color:'#d9730d'}, {id:'critical',name:'Critical',color:'#d03b3b'} ],
   dayStart: '07:00', dayEnd: '23:00', planAt: '08:00', reviewAt: '21:30', weeklyDay: 0,
