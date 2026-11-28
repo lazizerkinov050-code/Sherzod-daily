@@ -16,6 +16,9 @@ const mock = () => {
     sample: Object.assign(async (i, o) => { o?.onText?.({ text: 'mock answer' }); return { text: 'mock answer' }; }, { json: async () => ({ tasks: [{ title: 'AI step', date: '2026-11-26', start: '16:00', minutes: 30, priority: 'high', taskId: '' }] }) }),
   };
   window.claude = { use: async n => caps[n] || null };
+  window.__started = [];
+  const begin = AudioBufferSourceNode.prototype.start;
+  AudioBufferSourceNode.prototype.start = function (...a) { window.__started.push({ s: this.buffer.duration, loop: this.loop }); return begin.apply(this, a); };
   const connect = AudioNode.prototype.connect;
   AudioNode.prototype.connect = function (to, ...rest) { if (to instanceof AudioDestinationNode && this instanceof GainNode && !this.__tapped) { this.__tapped = true; const an = this.context.createAnalyser(); an.fftSize = 4096; connect.call(this, an); window.__an = an; } return connect.call(this, to, ...rest); };
 };
@@ -110,7 +113,10 @@ await step('mistakes notebook', async () => { await p.getByRole('tab', { name: '
   await p.getByRole('button', { name: 'Show answer' }).click(); assert.match(await p.locator('.flash').innerText(), /Correct answer: 4/); await p.getByRole('button', { name: 'Still wrong' }).click(); await p.clock.runFor(200); assert.match(await p.locator('.drill').innerText(), /Left to review: 1/); await p.screenshot({ path: `${shot}/mistakes.png`, fullPage: true });
   await p.getByRole('button', { name: 'Show answer' }).click(); await p.getByRole('button', { name: 'I can solve it' }).click(); await p.clock.runFor(200); assert.match(await p.locator('.study').innerText(), /All done for today/); });
 await step('focus sounds really play and stop', async () => { await nav('focus'); const level = async () => { await p.waitForTimeout(1600); return p.evaluate(() => { const d = new Float32Array(window.__an.fftSize); window.__an.getFloatTimeDomainData(d); return Math.sqrt(d.reduce((s, v) => s + v * v, 0) / d.length); }); };
-  for (const n of ['Rain', 'Sea waves', 'Forest']) { await p.getByRole('button', { name: n }).click(); await p.clock.runFor(2000); const v = await level(); console.log('   ', n, 'level', v.toFixed(4)); assert.ok(v > .004 && v < .5, `${n} level ${v}`); assert.equal(await p.getByRole('button', { name: n }).getAttribute('aria-pressed'), 'true'); }
+  for (const [n, loops, thunders] of [['Rain', [46], 0], ['Rain and thunder', [46], 1], ['Sea waves', [71], 0], ['Forest', [71, 25], 0]]) { await p.evaluate(() => { window.__started = []; }); await p.getByRole('button', { name: n, exact: true }).click(); await p.waitForTimeout(1500); await p.clock.runFor(2000);
+    const v = await level(), played = await p.evaluate(() => window.__started); console.log('   ', n, 'level', v.toFixed(4), JSON.stringify(played.map(x => +x.s.toFixed(1))));
+    assert.ok(v > .004 && v < .5, `${n} level ${v}`); assert.deepEqual(played.filter(x => x.loop).map(x => Math.round(x.s)), loops); assert.equal(played.filter(x => !x.loop && Math.round(x.s) === 9).length, thunders); assert.equal(await p.getByRole('button', { name: n, exact: true }).getAttribute('aria-pressed'), 'true'); }
+  await p.getByText('Sound credits').click(); assert.match(await p.locator('main').innerText(), /Luftrum/); await p.getByText('Sound credits').click();
   await p.screenshot({ path: `${shot}/sounds.png`, fullPage: true }); await nav('dashboard'); await p.getByRole('button', { name: 'Stop sound' }).click(); await p.clock.runFor(1000); assert.ok(await level() < .001); });
 await step('gallery photo becomes the background and survives reload', async () => { await nav('preferences');
   const png = await p.evaluate(() => { const c = document.createElement('canvas'); c.width = 3200; c.height = 2000; const g = c.getContext('2d'); g.fillStyle = '#c33'; g.fillRect(0, 0, 3200, 2000); return c.toDataURL('image/png').split(',')[1]; });

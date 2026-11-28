@@ -46,6 +46,14 @@ Kerak bo'ladi:
    maxfiylik havolasi (https://SAYTINGIZ/privacy.html), Data safety va yosh reytingi so'rovnomalari.
 8. 12 sinovchi 14 kun qatnashgach, "Production access" so'rang.
 
+OB-HAVO (sayt va telefon ilovasida)
+- Yuqoridagi bulutcha tugmasini bosing > viloyat > tuman. Yoki "Joylashuvimdan aniqlash".
+- Har kim o'z qurilmasida o'zi tanlaydi. Internet kerak. Tuman markazi bo'yicha, taxminan bir necha km aniqlikda.
+- Open-Meteo xizmati faqat notijorat foydalanishda bepul: ilovaga reklama yoki pullik obuna qo'shsangiz, ularning shartlarini qayta ko'ring.
+
+FON OVOZLARI
+- Fokus sahifasi > "Yomg'ir", "Yomg'ir va momaqaldiroq", "Dengiz to'lqini", "O'rmon".
+
 BILIB QO'YING
 - Telefon versiyasida ma'lumot faqat shu telefonda saqlanadi, boshqa qurilma bilan sinxronlanmaydi.
 - Fayl biriktirish telefon versiyasida ishlamaydi. Yordamchi sahifasidagi "Gemini'da so'rash" savolingizni nusxalab Gemini'ni ochadi.

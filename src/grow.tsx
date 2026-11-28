@@ -1,5 +1,5 @@
 // Analytics, Goals, Habits, Focus, Notes
-import React, { useEffect, useState, useSyncExternalStore } from 'react';
+import React, { Fragment, useEffect, useState, useSyncExternalStore } from 'react';
 import * as L from './lib';
 import type { Goal, Habit, Note, Timer } from './lib';
 import { store } from './store';
@@ -7,7 +7,7 @@ import { useApp, Card, Empty, Ring, Columns, HBars, Progress, Seg, Field, Modal,
 import { HabitToday } from './home';
 import { playSound, stopSound, setVolume, soundState, soundVolume, onSound } from './sound';
 import type { SoundKind } from './sound';
-import { LuPlus, LuPencil, LuTrash2, LuArchive, LuFlame, LuPlay, LuPause, LuRotateCcw, LuMaximize, LuMinimize, LuSearch, LuPin, LuArrowLeft, LuSquare, LuBookOpen, LuCloudRain, LuWaves, LuTreePine, LuVolumeX } from 'react-icons/lu';
+import { LuPlus, LuPencil, LuTrash2, LuArchive, LuFlame, LuPlay, LuPause, LuRotateCcw, LuMaximize, LuMinimize, LuSearch, LuPin, LuArrowLeft, LuSquare, LuBookOpen, LuCloudRain, LuCloudLightning, LuWaves, LuTreePine, LuVolumeX } from 'react-icons/lu';
 
 export type Bucket = { label: string; a: string; b: string };
 export function buckets(kind: L.Span, today: string, n: number, ws: number, lang: 'en'|'uz'|'ru'): Bucket[] {
@@ -129,11 +129,13 @@ export function Habits() {
 export const idleTimer = (mode: Timer['mode'], min: number, taskId = ''): Timer => ({ id: 'timer', mode, total: min * 60000, left: min * 60000, endAt: 0, running: false, taskId, startedAt: 0 });
 export const leftOf = (tm: Timer, now: number) => tm.running ? Math.max(0, tm.endAt - now) : tm.left;
 export const clockText = (ms: number) => { const s = Math.ceil(ms / 1000); return `${L.pad(Math.floor(s / 60))}:${L.pad(s % 60)}`; };
+const CREDITS = [['Rain', 'alex36917', 'CC BY', 'alex36917/sounds/524605'], ['Thunder', 'Digifish music', 'CC BY', 'digifishmusic/sounds/41739'], ['Sea waves', 'Luftrum', 'CC BY', 'Luftrum/sounds/48412'], ['Birds', 'kvgarlic', 'CC0', 'kvgarlic/sounds/156826'], ['Stream', 'gluckose', 'CC0', 'gluckose/sounds/333987']];
 function Sounds() {
-  const { t } = useApp(); const now = useSyncExternalStore(onSound, soundState), vol = useSyncExternalStore(onSound, soundVolume);
-  const list: [SoundKind, string, any][] = [['rain', 'Rain', LuCloudRain], ['waves', 'Sea waves', LuWaves], ['forest', 'Forest', LuTreePine]];
-  return <Card title={t('Background sounds')}><div className="sounds">{list.map(([k, label, Icon]) => <button key={k} className={'btn lg' + (now === k ? ' primary' : '')} aria-pressed={now === k} onClick={() => now === k ? stopSound() : playSound(k)}><Icon />{t(label)}</button>)}<button className="btn lg ghost" disabled={!now} onClick={stopSound}><LuVolumeX />{t('Off')}</button></div>
-    <label className="row"><span className="muted">{t('Volume')}</span><input type="range" min={0} max={100} value={Math.round(vol * 100)} onChange={e => setVolume(+e.target.value / 100)} /></label></Card>;
+  const { t, toast } = useApp(); const now = useSyncExternalStore(onSound, soundState), vol = useSyncExternalStore(onSound, soundVolume);
+  const list: [SoundKind, string, any][] = [['rain', 'Rain', LuCloudRain], ['storm', 'Rain and thunder', LuCloudLightning], ['waves', 'Sea waves', LuWaves], ['forest', 'Forest', LuTreePine]];
+  return <Card title={t('Background sounds')}><div className="sounds">{list.map(([k, label, Icon]) => <button key={k} className={'btn lg' + (now === k ? ' primary' : '')} aria-pressed={now === k} onClick={() => now === k ? stopSound() : void playSound(k).then(ok => ok || toast(t('The sound could not be loaded. Check the internet and try again.')))}><Icon />{t(label)}</button>)}<button className="btn lg ghost" disabled={!now} onClick={stopSound}><LuVolumeX />{t('Off')}</button></div>
+    <label className="row"><span className="muted">{t('Volume')}</span><input type="range" min={0} max={100} value={Math.round(vol * 100)} onChange={e => setVolume(+e.target.value / 100)} /></label>
+    <details><summary>{t('Sound credits')}</summary><p className="muted small">{t('Real recordings, shortened and re-balanced:')} {CREDITS.map(([name, by, licence, id], i) => <Fragment key={id}>{i > 0 && ' · '}<a href={`https://freesound.org/people/${id}/`} target="_blank" rel="noopener noreferrer">{t(name)} — {by}</a> ({licence === 'CC BY' ? <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY</a> : licence})</Fragment>)}</p></details></Card>;
 }
 export function Focus() {
   const a = useApp(), { t, S, today } = a;

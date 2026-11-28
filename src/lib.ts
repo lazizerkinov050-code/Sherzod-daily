@@ -1,4 +1,5 @@
 // Domain types, timezone-safe dates, and every calculation used by the UI.
+import type { Place } from './weather';
 export type Repeat = { freq: 'none'|'daily'|'weekdays'|'weekly'|'monthly'|'yearly'; interval: number };
 export type Sub = { id: string; title: string; done: boolean };
 export type FileRef = { id: string; name: string; url: string; type: string };
@@ -21,7 +22,7 @@ export type Settings = {
   theme: 'system'|'light'|'dark'; bg: string; accent: string; weekStart: number; cats: Tag[]; pris: Tag[];
   dayStart: string; dayEnd: string; planAt: string; reviewAt: string; weeklyDay: number;
   nDeadline: boolean; nOverdue: boolean; nStart: boolean; nPlan: boolean; nReview: boolean; nWeekly: boolean; rules: number; sound: boolean; goalIelts: number; goalSat: number;
-  clear: number; focus: number; short: number; long: number; widgets: string[]; hidden: string[]; collapsed: boolean;
+  clear: number; focus: number; short: number; long: number; widgets: string[]; hidden: string[]; collapsed: boolean; place: Place | null;
 };
 export type Notice = { key: string; at: number; title: string; body: string; read: boolean; go: string };
 export type Timer = { id: string; mode: 'focus'|'short'|'long'|'custom'; total: number; left: number; endAt: number; running: boolean; taskId: string; startedAt: number };
@@ -35,7 +36,7 @@ export const DEFAULTS: Settings = {
   dayStart: '07:00', dayEnd: '23:00', planAt: '08:00', reviewAt: '21:30', weeklyDay: 0,
   nDeadline: false, nOverdue: false, nStart: true, nPlan: false, nReview: false, nWeekly: false, rules: 2, sound: true,
   focus: 25, short: 5, long: 15, goalIelts: 8, goalSat: 1500,
-  widgets: ['today','study','ribbon','rates','counts','chart','agenda','deadlines','goals','habits'], hidden: [], collapsed: false,
+  widgets: ['today','study','ribbon','rates','counts','chart','agenda','deadlines','goals','habits'], hidden: [], collapsed: false, place: null,
 };
 
 // Only what the user set rings by default. Settings saved before that rule get the automatic reminders switched off once.

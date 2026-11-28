@@ -7,6 +7,7 @@ import { store } from './store';
 import { translate } from './i18n';
 import { Sky, Candles } from './vibe';
 import { Exams, showStudyTab } from './study';
+import { Weather } from './weather-ui';
 import { Backdrop, resolveBg, SCENE_LOOK, useScenes, sceneForTime, isPicture } from './scene';
 import { stopSound, soundState, onSound } from './sound';
 import { Ctx, useApp, Modal, Field, Empty, catOf, priOf } from './ui';
@@ -249,6 +250,7 @@ function Root() {
           <h2>{t(title)}</h2><span className="grow" />
           {timer?.running && page !== 'focus' && <button className="btn sm timer-pill num" onClick={() => go('focus')}><LuTimer />{clockText(leftOf(timer, Date.now()))}</button>}
           {sound && page !== 'focus' && <button className="icon on" aria-label={t('Stop sound')} title={t('Stop sound')} onClick={stopSound}><LuVolumeX /></button>}
+          {STANDALONE && <Weather />}
           <button className="icon" aria-label={t('Search everything')} title={t('Search everything') + ' (Ctrl K)'} onClick={() => setSearch(true)}><LuSearch /></button>
           <button className="icon lang" aria-label={t('Language')} onClick={() => app.save({ lang: nextLang })}>{nextLang.toUpperCase()}</button>
           <button className="icon" aria-label={t('Switch light or dark mode')} onClick={() => app.save(bg === 'moon' ? { theme: 'light', bg: 'aurora' } : { theme: dark() ? 'light' : 'dark' })}>{dark() ? <LuSun /> : <LuMoon />}</button>
