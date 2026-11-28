@@ -29,6 +29,7 @@ await p.addInitScript(mock); await p.goto('https://app.test/'); await p.clock.ru
 const nav = async id => { await p.locator(`.side nav button`).nth(['dashboard','tasks','planner','calendar','goals','habits','focus','exams','notes','analytics','reports','assistant','preferences'].indexOf(id)).click(); await p.clock.runFor(300); };
 const step = async (n, f) => { try { await f(); console.log('PASS', n); } catch (e) { console.log('FAIL', n, e.message.split('\n').slice(0, 6).join(' | ')); process.exitCode = 1; await p.screenshot({ path: `${shot}/fail.png` }); await p.keyboard.press('Escape'); } };
 const modal = p.locator('.modal').last();
+const english = async () => { while (await p.getAttribute('html', 'lang') !== 'en') { await p.locator('.top .lang').click(); await p.clock.runFor(300); } };
 await step('empty dashboard, Tashkent time', async () => { assert.match(await p.locator('.clock').innerText(), /^14:00/); assert.match(await p.locator('.hero').innerText(), /Not enough data/); await p.screenshot({ path: `${shot}/empty.png` }); });
 await step('create tasks', async () => {
   for (const n of ['Read 20 pages', 'SAT math set', 'Delete me']) { await p.locator('.quick input').first().fill(n); await p.keyboard.press('Enter'); await p.clock.runFor(100); }
@@ -92,7 +93,7 @@ await step('background picker, menu position', async () => {
   assert.ok(Math.abs(m.x + m.width - (a.x + a.width)) < 4 && Math.abs(m.y - (a.y + a.height + 4)) < 4, JSON.stringify({ a, m })); await p.locator('.top h2').click();
   await nav('dashboard'); await p.clock.runFor(6000); await p.waitForTimeout(800); await p.screenshot({ path: `${shot}/moon.png` });
 });
-await step('countdown', async () => { if (await p.getAttribute('html', 'lang') === 'uz') { await p.locator('.lang').click(); await p.clock.runFor(300); } await nav('exams'); await p.getByLabel('Exam name').fill('IELTS'); await p.getByLabel('Exam date').fill('2027-01-15'); await p.locator('form').getByRole('button', { name: 'Add exam' }).click(); await p.clock.runFor(300); assert.equal(await p.locator('.count-num').innerText(), '50'); await p.screenshot({ path: `${shot}/countdown.png` });
+await step('countdown', async () => { await english(); await nav('exams'); await p.getByLabel('Exam name').fill('IELTS'); await p.getByLabel('Exam date').fill('2027-01-15'); await p.locator('form').getByRole('button', { name: 'Add exam' }).click(); await p.clock.runFor(300); assert.equal(await p.locator('.count-num').innerText(), '50'); await p.screenshot({ path: `${shot}/countdown.png` });
   await nav('dashboard'); assert.match(await p.locator('[data-widget=study]').innerText(), /IELTS[\s\S]*50 days left/); await nav('exams'); });
 await step('word cards repeat and persist', async () => { await p.getByRole('tab', { name: 'Words' }).click(); await p.getByRole('button', { name: 'Add 20 academic words' }).click(); await p.clock.runFor(500);
   assert.match(await p.locator('.drill').innerText(), /Left to review: 20/); const first = await p.locator('.flash-word').innerText();
@@ -123,7 +124,7 @@ await step('sidebar stays still while candles move', async () => { for (const [w
     for (let i = 0; i < 14; i++) { await p.waitForTimeout(170); seen.add(await p.evaluate(() => { const s = document.querySelector('.side'), c = document.querySelector('.collapse').getBoundingClientRect(), n = s.querySelector('nav').getBoundingClientRect(); return JSON.stringify([s.scrollHeight - s.clientHeight, c.top, c.width, n.height, n.width, s.querySelector('nav').clientWidth]); })); }
     assert.equal(seen.size, 1, [...seen].join(' ')); assert.equal(JSON.parse([...seen][0])[0], 0); const box = await p.locator('.collapse').boundingBox(); assert.ok(box.y + box.height <= h); await p.screenshot({ path: `${shot}/side-${h}.png` }); }
   await p.setViewportSize({ width: 1366, height: 900 }); });
-await step('reminders pop up one by one at their time', async () => { if ((await p.locator('.top .lang').innerText()) === 'EN') { await p.locator('.top .lang').click(); await p.clock.runFor(300); }
+await step('reminders pop up one by one at their time', async () => { await english();
   await p.clock.setSystemTime(new Date('2027-02-10T06:00:00Z')); await p.clock.runFor(20000); await nav('dashboard'); await p.clock.runFor(8000);
   for (const [name, start] of [['Missed one', '10:00'], ['First bell', '11:03'], ['Second bell', '11:06']]) { await p.locator('.top .new').click(); await modal.getByLabel('Task title').fill(name); await modal.getByLabel('Start time').fill(start); await modal.getByRole('button', { name: 'Save task' }).click(); await p.clock.runFor(300); }
   const bell = n => p.locator('.toast', { hasText: `${n}: Starting now` }).count();
@@ -131,6 +132,14 @@ await step('reminders pop up one by one at their time', async () => { if ((await
   await p.clock.setSystemTime(new Date('2027-02-10T06:03:01Z')); await p.clock.runFor(5100); assert.deepEqual([await bell('First bell'), await bell('Second bell')], [1, 0]);
   await p.clock.setSystemTime(new Date('2027-02-10T06:06:01Z')); await p.clock.runFor(5100); assert.deepEqual([await bell('First bell'), await bell('Second bell')], [0, 1]);
   assert.equal(await p.locator('.toast', { hasText: /Daily review|Plan your day|overdue/ }).count(), 0); });
+await step('Russian covers every page', async () => { await english(); await p.locator('.top .lang').click(); await p.clock.runFor(300); assert.equal(await p.locator('.top .lang').innerText(), 'RU'); await p.locator('.top .lang').click(); await p.clock.runFor(300); assert.equal(await p.getAttribute('html', 'lang'), 'ru');
+  const left = {};
+  for (const id of ['dashboard','tasks','planner','calendar','goals','habits','focus','exams','notes','analytics','reports','assistant','preferences']) { await nav(id); await p.clock.runFor(500);
+    const found = await p.evaluate(() => { const out = new Set(); const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); while (walk.nextNode()) { const n = walk.currentNode, e = n.parentElement; if (e.closest('script,style')) continue; if (/[A-Za-z]{3,}/.test(n.textContent)) out.add(n.textContent.trim()); }
+      for (const e of document.querySelectorAll('[placeholder],[aria-label],[title]')) for (const a of ['placeholder', 'aria-label', 'title']) { const v = e.getAttribute(a); if (v && /[A-Za-z]{3,}/.test(v)) out.add(v); } return [...out]; });
+    left[id] = found; await p.screenshot({ path: `${shot}/ru-${id}.png`, fullPage: false }); }
+  (await import('node:fs')).writeFileSync(`${shot}/ru-latin.json`, JSON.stringify(left, null, 1));
+  assert.match(await p.locator('.side').innerText(), /Главная/); await english(); });
 await step('mobile layout has no sideways scroll', async () => {
   await p.setViewportSize({ width: 390, height: 800 });
   for (const id of ['dashboard','tasks','planner','calendar','goals','habits','focus','exams','notes','analytics','reports','assistant','preferences']) { await p.evaluate(h => { location.hash = h; }, id); await p.clock.runFor(400); await p.waitForTimeout(60); const w = await p.evaluate(() => document.documentElement.scrollWidth); assert.ok(w <= 390, `${id} is ${w}px wide`); if (['dashboard','calendar','planner','focus','exams','preferences'].includes(id)) await p.screenshot({ path: `${shot}/m-${id}.png` }); }

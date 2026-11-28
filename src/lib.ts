@@ -17,7 +17,7 @@ export type Note = { id: string; title: string; body: string; type: string; cat:
 export type Review = { id: string; acc: string; fail: string; well: string; improve: string; mood: number };
 export type Tag = { id: string; name: string; color: string };
 export type Settings = {
-  id: string; name: string; avatar: string; lang: 'en'|'uz'; tz: string; dateFmt: string; h24: boolean;
+  id: string; name: string; avatar: string; lang: 'en'|'uz'|'ru'; tz: string; dateFmt: string; h24: boolean;
   theme: 'system'|'light'|'dark'; bg: string; accent: string; weekStart: number; cats: Tag[]; pris: Tag[];
   dayStart: string; dayEnd: string; planAt: string; reviewAt: string; weeklyDay: number;
   nDeadline: boolean; nOverdue: boolean; nStart: boolean; nPlan: boolean; nReview: boolean; nWeekly: boolean; rules: number; sound: boolean; goalIelts: number; goalSat: number;
@@ -87,8 +87,9 @@ export const hm = (m: number) => `${pad(Math.floor(m / 60) % 24)}:${pad(m % 60)}
 export const NAMES = {
   en: { months: 'January February March April May June July August September October November December'.split(' '), days: 'Sunday Monday Tuesday Wednesday Thursday Friday Saturday'.split(' '), short: 'Sun Mon Tue Wed Thu Fri Sat'.split(' ') },
   uz: { months: 'Yanvar Fevral Mart Aprel May Iyun Iyul Avgust Sentabr Oktabr Noyabr Dekabr'.split(' '), days: 'Yakshanba Dushanba Seshanba Chorshanba Payshanba Juma Shanba'.split(' '), short: 'Yak Du Se Chor Pay Ju Shan'.split(' ') },
+  ru: { months: 'Январь Февраль Март Апрель Май Июнь Июль Август Сентябрь Октябрь Ноябрь Декабрь'.split(' '), days: 'Воскресенье Понедельник Вторник Среда Четверг Пятница Суббота'.split(' '), short: 'Вс Пн Вт Ср Чт Пт Сб'.split(' ') },
 };
-export const monthName = (m: number, lang: 'en'|'uz', short = false) => short ? NAMES[lang].months[m].slice(0, 3) : NAMES[lang].months[m];
+export const monthName = (m: number, lang: 'en'|'uz'|'ru', short = false) => short ? NAMES[lang].months[m].slice(0, 3) : NAMES[lang].months[m];
 export const fmtDate = (s: string, S: Pick<Settings,'dateFmt'|'lang'>, withYear = true) => {
   if (!s) return '';
   const [y, m, d] = s.split('-').map(Number);
@@ -96,6 +97,7 @@ export const fmtDate = (s: string, S: Pick<Settings,'dateFmt'|'lang'>, withYear 
   if (S.dateFmt === 'dmy') return `${pad(d)}.${pad(m)}${withYear ? '.' + y : ''}`;
   if (S.dateFmt === 'mdy') return `${pad(m)}/${pad(d)}${withYear ? '/' + y : ''}`;
   const mn = monthName(m - 1, S.lang, true);
+  if (S.lang === 'ru') return `${d} ${'янв. февр. марта апр. мая июня июля авг. сент. окт. нояб. дек.'.split(' ')[m - 1]}${withYear ? ' ' + y : ''}`;
   return S.lang === 'uz' ? `${d}-${mn.toLowerCase()}${withYear ? ' ' + y : ''}` : `${mn} ${d}${withYear ? ', ' + y : ''}`;
 };
 export const fmtTime = (t: string, h24: boolean) => { if (!t || h24) return t; const [h, m] = t.split(':').map(Number); return `${h % 12 || 12}:${pad(m)} ${h < 12 ? 'AM' : 'PM'}`; };

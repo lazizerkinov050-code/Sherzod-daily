@@ -33,9 +33,9 @@ export const parseWords = (text: string) => text.split('\n').map(line => {
   return m ? { word: m[1].trim().slice(0, 120), meaning: m[2].trim().slice(0, 500) } : null;
 }).filter((x): x is { word: string; meaning: string } => !!x);
 
-export const STARTER: [string, string][] = [
-  ['analyze', 'tahlil qilmoq'], ['approach', 'yondashuv'], ['assume', 'taxmin qilmoq'], ['benefit', 'foyda'], ['consequence', 'oqibat'],
-  ['contribute', 'hissa qo‘shmoq'], ['decline', 'pasaymoq, kamaymoq'], ['evidence', 'dalil'], ['significant', 'muhim, sezilarli'], ['increase', 'oshmoq, ko‘paymoq'],
-  ['indicate', 'ko‘rsatmoq, anglatmoq'], ['environment', 'atrof-muhit'], ['require', 'talab qilmoq'], ['maintain', 'saqlab turmoq'], ['obtain', 'qo‘lga kiritmoq'],
-  ['previous', 'oldingi'], ['various', 'turli xil'], ['achieve', 'erishmoq'], ['solution', 'yechim'], ['research', 'tadqiqot'],
+export const STARTER: [word: string, uz: string, ru: string][] = [
+  ['analyze', 'tahlil qilmoq', 'анализировать'], ['approach', 'yondashuv', 'подход'], ['assume', 'taxmin qilmoq', 'предполагать'], ['benefit', 'foyda', 'польза'], ['consequence', 'oqibat', 'последствие'],
+  ['contribute', 'hissa qo‘shmoq', 'вносить вклад'], ['decline', 'pasaymoq, kamaymoq', 'снижаться, уменьшаться'], ['evidence', 'dalil', 'доказательство'], ['significant', 'muhim, sezilarli', 'значительный'], ['increase', 'oshmoq, ko‘paymoq', 'увеличиваться, расти'],
+  ['indicate', 'ko‘rsatmoq, anglatmoq', 'указывать, означать'], ['environment', 'atrof-muhit', 'окружающая среда'], ['require', 'talab qilmoq', 'требовать'], ['maintain', 'saqlab turmoq', 'поддерживать'], ['obtain', 'qo‘lga kiritmoq', 'получать'],
+  ['previous', 'oldingi', 'предыдущий'], ['various', 'turli xil', 'различный'], ['achieve', 'erishmoq', 'достигать'], ['solution', 'yechim', 'решение'], ['research', 'tadqiqot', 'исследование'],
 ];

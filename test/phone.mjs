@@ -33,5 +33,8 @@ await step('gemini helper copies the chosen records', async () => { await go('as
   await p.getByText('Add today’s tasks').click(); await p.getByText('See what will be copied').click(); assert.doesNotMatch(await p.getByLabel('Text to copy').inputValue(), /Telefon vazifasi/);
   await p.getByRole('button', { name: 'Explain my mistakes' }).click(); assert.match(await p.getByLabel('Text to copy').inputValue(), /Recent mistakes/);
   await p.screenshot({ path: `${shot}/gemini.png` }); });
+await step('Russian fits the phone screen', async () => { while (await p.getAttribute('html', 'lang') !== 'ru') { await p.locator('.top .lang').click(); await p.waitForTimeout(300); }
+  for (const id of ['dashboard','tasks','planner','calendar','goals','habits','focus','exams','notes','analytics','reports','assistant','preferences']) { await go(id); await p.waitForTimeout(600); const w = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert.ok(w <= 0, id + ' ' + w); await p.screenshot({ path: `${shot}/ru-${id}.png` }); }
+  await go('exams'); assert.match(await p.locator('main').innerText(), /экзамен/i); });
 await step('no errors, no outside requests', async () => { assert.deepEqual(errors, []); assert.deepEqual(outside, []); });
 await browser.close(); server.close();

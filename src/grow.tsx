@@ -10,7 +10,7 @@ import type { SoundKind } from './sound';
 import { LuPlus, LuPencil, LuTrash2, LuArchive, LuFlame, LuPlay, LuPause, LuRotateCcw, LuMaximize, LuMinimize, LuSearch, LuPin, LuArrowLeft, LuSquare, LuBookOpen, LuCloudRain, LuWaves, LuTreePine, LuVolumeX } from 'react-icons/lu';
 
 export type Bucket = { label: string; a: string; b: string };
-export function buckets(kind: L.Span, today: string, n: number, ws: number, lang: 'en'|'uz'): Bucket[] {
+export function buckets(kind: L.Span, today: string, n: number, ws: number, lang: 'en'|'uz'|'ru'): Bucket[] {
   return Array.from({ length: n }, (_, i) => { const [a, b] = L.period(kind, L.shift(kind, kind === 'month' || kind === 'year' ? today.slice(0, 8) + '01' : today, i - n + 1), ws);
     const label = kind === 'year' ? a.slice(0, 4) : kind === 'month' ? L.monthName(+a.slice(5, 7) - 1, lang, true) : `${+a.slice(8)}${kind === 'week' ? '.' + a.slice(5, 7) : ''}`; return { label, a, b }; });
 }

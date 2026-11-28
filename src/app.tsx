@@ -221,12 +221,13 @@ function Root() {
     return () => { clearTimeout(first); clearInterval(h); document.removeEventListener('visibilitychange', check); };
   }, [ready, data.tasks, data.events, S, tz, t, toast]);
 
+  const nextLang = ({ en: 'uz', uz: 'ru', ru: 'en' } as const)[S.lang] || 'uz';
   const unread = (noticeDoc.list as Notice[]).filter(n => !n.read).length;
   const timer = data.settings.timer as Timer | undefined;
   const markAll = () => store.put('settings', { ...noticeDoc, list: noticeDoc.list.map((n: Notice) => ({ ...n, read: true })) });
   const dark = () => { const r = document.documentElement; const forced = r.getAttribute('data-pref') || r.getAttribute('data-theme'); return forced ? forced === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
 
-  if (!ready) return <div className="loading" role="status"><div className="spinner" /><p>{status.stale ? 'Your data cannot be reached yet. Check your connection; Sherzod Daily will continue as soon as it loads. / Ma’lumotlar hali yuklanmadi. Internetni tekshiring.' : 'Loading your data… / Yuklanmoqda…'}</p></div>;
+  if (!ready) return <div className="loading" role="status"><div className="spinner" /><p>{status.stale ? 'Your data cannot be reached yet. Check your connection; Sherzod Daily will continue as soon as it loads. / Ma’lumotlar hali yuklanmadi. Internetni tekshiring. / Данные ещё не загрузились. Проверьте интернет.' : 'Loading your data… / Yuklanmoqda… / Загрузка…'}</p></div>;
 
   const title = PAGES.find(p => p[0] === page)![1];
   const navButton = ([id, label, Icon]: (typeof PAGES)[number]) => <button key={id} className={page === id ? 'on' : ''} aria-current={page === id ? 'page' : undefined} title={t(label)} onClick={() => go(id)}><Icon /><span>{t(label)}</span></button>;
@@ -249,7 +250,7 @@ function Root() {
           {timer?.running && page !== 'focus' && <button className="btn sm timer-pill num" onClick={() => go('focus')}><LuTimer />{clockText(leftOf(timer, Date.now()))}</button>}
           {sound && page !== 'focus' && <button className="icon on" aria-label={t('Stop sound')} title={t('Stop sound')} onClick={stopSound}><LuVolumeX /></button>}
           <button className="icon" aria-label={t('Search everything')} title={t('Search everything') + ' (Ctrl K)'} onClick={() => setSearch(true)}><LuSearch /></button>
-          <button className="icon lang" aria-label={t('Language')} onClick={() => app.save({ lang: S.lang === 'en' ? 'uz' : 'en' })}>{S.lang === 'en' ? 'UZ' : 'EN'}</button>
+          <button className="icon lang" aria-label={t('Language')} onClick={() => app.save({ lang: nextLang })}>{nextLang.toUpperCase()}</button>
           <button className="icon" aria-label={t('Switch light or dark mode')} onClick={() => app.save(bg === 'moon' ? { theme: 'light', bg: 'aurora' } : { theme: dark() ? 'light' : 'dark' })}>{dark() ? <LuSun /> : <LuMoon />}</button>
           <button className="icon bell" aria-label={`${t('Notifications')} (${unread})`} onClick={() => setBell(true)}><LuBell />{unread > 0 && <b>{unread > 9 ? '9+' : unread}</b>}</button>
           <button className="btn primary sm new" onClick={() => editTask()}><LuPlus /><span>{t('New task')}</span></button>

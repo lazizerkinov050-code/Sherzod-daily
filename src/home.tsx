@@ -9,7 +9,7 @@ import { StudyWidget } from './study';
 import { useApp, Card, Empty, Ring, Columns, TaskRow, QuickAdd, Check, Progress, Seg, Nav, Field, Menu, taskSort, priRank, catOf, dur } from './ui';
 import { LuSlidersHorizontal, LuArrowUp, LuArrowDown, LuEye, LuEyeOff, LuFlame, LuPlus, LuSearch, LuBell, LuDiamond, LuCalendar, LuListTodo } from 'react-icons/lu';
 
-export const dayName = (d: string, lang: 'en'|'uz') => L.NAMES[lang].days[L.dow(d)];
+export const dayName = (d: string, lang: 'en'|'uz'|'ru') => L.NAMES[lang].days[L.dow(d)];
 export type Item = { key: string; start: number; end: number; title: string; color: string; task?: Task; ev?: Ev; ghost?: boolean; kind: 'task'|'event'|'deadline' };
 // Everything visible on one date, including future copies of repeating tasks.
 export function useDayItems() {

@@ -50,7 +50,7 @@ function Drill<T extends X.Review & { id: string }>({ items, kind, front, back, 
 const fresh = (today: string): X.Review => ({ box: 0, due: today, seen: 0 });
 
 function Words() {
-  const a = useApp(), { t, today } = a;
+  const a = useApp(), { t, S, today } = a;
   const [word, setWord] = useState(''), [meaning, setMeaning] = useState(''), [example, setExample] = useState(''), [bulk, setBulk] = useState(''), [q, setQ] = useState('');
   const [edit, setEdit] = useState<WordCard | null>(null);
   const has = (w: string) => Object.values<any>(store.get().data.cards).some(c => c.word.toLowerCase() === w.toLowerCase());
@@ -68,7 +68,7 @@ function Words() {
       <details><summary>{t('Add many words at once')}</summary><div className="stack"><textarea rows={5} aria-label={t('Word list')} placeholder={'abundant - mo‘l-ko‘l\nscarce - kamyob'} value={bulk} onChange={e => setBulk(e.target.value)} /><span className="muted small">{t('One word per line, written as: word - meaning')}</span><div className="row end"><button className="btn sm" disabled={!X.parseWords(bulk).length} onClick={() => { addMany(X.parseWords(bulk)); setBulk(''); }}>{t('Add list')} ({X.parseWords(bulk).length})</button></div></div></details></Card>
     <Card title={`${t('My words')} (${a.cards.length})`}>{a.cards.length ? <><input type="search" aria-label={t('Search words')} placeholder={t('Search words')} value={q} onChange={e => setQ(e.target.value)} />
       <div className="stack scroll">{list.slice(0, 200).map(c => <div className="row" key={c.id}><span className="grow"><strong>{c.word}</strong><br /><small className="muted">{c.meaning}</small></span><span className="badge">{c.box >= X.LEARNED ? t('Learned') : c.due <= today ? t('Due') : L.fmtDate(c.due, a.S, false)}</span><button className="icon" aria-label={`${t('Edit')}: ${c.word}`} onClick={() => setEdit(c)}><LuPencil /></button><button className="icon" aria-label={`${t('Delete')}: ${c.word}`} onClick={() => { store.remove('cards', c.id); a.toast(t('Deleted'), () => store.put('cards', c)); }}><LuTrash2 /></button></div>)}</div></>
-      : <Empty text={t('No words yet. Add your own or start with a basic list.')}><button className="btn sm" onClick={() => addMany(X.STARTER.map(([w, m]) => ({ word: w, meaning: m })))}>{t('Add 20 academic words')}</button></Empty>}</Card>
+      : <Empty text={t('No words yet. Add your own or start with a basic list.')}><button className="btn sm" onClick={() => addMany(X.STARTER.map(([w, uz, ru]) => ({ word: w, meaning: S.lang === 'ru' ? ru : uz })))}>{t('Add 20 academic words')}</button></Empty>}</Card>
     {edit && <Modal title={t('Edit word')} onClose={() => setEdit(null)} footer={<button className="btn primary" onClick={() => { if (!edit.word.trim() || !edit.meaning.trim()) return a.toast(t('Enter the word and its meaning.')); store.put('cards', edit); setEdit(null); }}>{t('Save')}</button>}>
       <Field label={t('Word')}><input value={edit.word} maxLength={120} onChange={e => setEdit({ ...edit, word: e.target.value })} /></Field><Field label={t('Meaning')}><input value={edit.meaning} maxLength={500} onChange={e => setEdit({ ...edit, meaning: e.target.value })} /></Field><Field label={t('Example sentence (optional)')}><input value={edit.example} maxLength={500} onChange={e => setEdit({ ...edit, example: e.target.value })} /></Field></Modal>}
   </>;
