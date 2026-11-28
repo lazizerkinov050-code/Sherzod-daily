@@ -6,6 +6,7 @@ import { store, KINDS } from './store';
 import { useApp, Card, Empty, Columns, Seg, Nav, Field, TaskRow, catOf, priOf, dur } from './ui';
 import { buckets, useRateBars } from './grow';
 import { pdfReport } from './pdf';
+import { AskGemini } from './ask';
 import { STANDALONE, showSystemNotice } from './platform';
 import { useScenes, setPhoto, clearPhoto, resolveBg, SCENES, isPicture } from './scene';
 import { LuSend, LuSquare, LuSparkles, LuDownload, LuTrash2, LuPlus, LuBell, LuUpload, LuImage } from 'react-icons/lu';
@@ -75,7 +76,7 @@ export function Assistant() {
   const quick = ['Analyze my performance today', 'What is unfinished and what should I do first?', 'What productivity problems do you see?', 'Summarize my week and month', 'Recommend improvements for tomorrow'];
   return <div className="page">
     <Card title={t('Your numbers right now')}><p>{summary(today, today, 'Your productivity today')}</p><p>{summary(...L.period('week', today, S.weekStart), 'This week')}</p><p>{summary(...L.period('month', today, S.weekStart), 'This month')}</p><p className="muted small">{t('Calculated directly from your records, without AI.')}</p></Card>
-    {!a.caps.sample ? <Card title={t('AI assistant')}><Empty text={t(STANDALONE ? 'The AI assistant is not available in the phone version.' : 'AI is available when this app is opened from its claude.ai link while signed in. No API key is needed.')} /></Card> : <>
+    {!a.caps.sample ? <AskGemini /> : <>
       <div className="split even"><Card title={t('Plan my day')}><div className="row wrap"><Field label={t('Hours available')}><input className="tiny" type="number" min={0.5} max={16} step={0.5} value={hours} onChange={e => setHours(+e.target.value)} /></Field><button className="btn primary" disabled={busy} onClick={() => propose('plan')}><LuSparkles />{t('Generate plan')}</button></div></Card>
         <Card title={t('Break a goal into steps')}>{a.goals.some(g => g.status === 'active') ? <div className="row wrap"><select className="auto" aria-label={t('Goal')} value={goalId} onChange={e => setGoal(e.target.value)}><option value="">{t('Choose a goal')}</option>{a.goals.filter(g => g.status === 'active').map(g => <option key={g.id} value={g.id}>{g.title}</option>)}</select><button className="btn primary" disabled={busy || !a.data.goals[goalId]} onClick={() => propose('goal')}><LuSparkles />{t('Suggest steps')}</button></div> : <Empty text={t('Create an active goal first.')} />}</Card></div>
       {plan && <Card title={t('Suggested tasks')} action={<><button className="btn sm" onClick={() => setPlan(null)}>{t('Discard')}</button><button className="btn sm primary" disabled={!plan.some(p => p.on)} onClick={apply}>{t('Add selected')}</button></>}>{plan.map(p => <label className="row" key={p.id}><input type="checkbox" checked={p.on} onChange={() => setPlan(plan.map(x => x.id === p.id ? { ...x, on: !x.on } : x))} /><span className="grow">{p.title}<br /><small className="muted">{L.fmtDate(p.date, S, false)} {p.start} · {dur(p.minutes, t)} · {t(priOf(S, p.priority).name)}{p.taskId ? ' · ' + t('reschedules an existing task') : ''}</small></span></label>)}</Card>}

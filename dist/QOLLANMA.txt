@@ -48,6 +48,6 @@ Kerak bo'ladi:
 
 BILIB QO'YING
 - Telefon versiyasida ma'lumot faqat shu telefonda saqlanadi, boshqa qurilma bilan sinxronlanmaydi.
-- AI yordamchi va fayl biriktirish telefon versiyasida ishlamaydi.
+- Fayl biriktirish telefon versiyasida ishlamaydi. Yordamchi sahifasidagi "Gemini'da so'rash" savolingizni nusxalab Gemini'ni ochadi.
 - Eslatmalar faqat ilova ochiq turganda ishlaydi.
 - Avvalgi havoladagi ma'lumotni ko'chirish: Sozlamalar > zaxira nusxani yuklab olish, keyin telefonda qayta yuklash (import).

@@ -386,6 +386,7 @@ body:has(.vibe) .sky .moon { display: none; }
 :root[data-scene] .save-state:not(:empty) { width: max-content; margin-left: auto; margin-top: 12px; padding: 3px 10px; min-height: 0; border-radius: 20px; background: var(--glass); }
 :root[data-scene] .btn:not(.primary):not(.ghost) { background: color-mix(in srgb, var(--surface) 86%, transparent); }
 .bgs i { background-size: cover; background-position: center; }
+a.btn { text-decoration: none; } a.btn.off { opacity: .5; cursor: default; }
 :root[data-scene] .card .tile { background-color: color-mix(in srgb, var(--surface) calc(var(--glass-a, 56%) * .6), transparent); }
 :root[data-bg="own"] .backdrop::after { background: color-mix(in srgb, var(--bg) 18%, transparent); }
 /* Phones: cards fill the width, so the dashboard opens with a clear view of the picture. */

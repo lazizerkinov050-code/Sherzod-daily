@@ -22,7 +22,16 @@ await step('installable', async () => { await p.evaluate(() => navigator.service
 await step('saves data and works offline', async () => { await p.locator('.quick input').first().fill('Telefon vazifasi'); await p.keyboard.press('Enter'); await p.waitForTimeout(2500);
   await ctx.setOffline(true); await p.reload(); await p.waitForSelector('.hero'); await go('tasks'); assert.equal(await p.locator('.task', { hasText: 'Telefon vazifasi' }).count(), 1); await p.waitForFunction(() => document.querySelector('.backdrop img')?.naturalWidth > 1000, null, { timeout: 5000 }); await ctx.setOffline(false); });
 await step('file download', async () => { await go('preferences'); const [d] = await Promise.all([p.waitForEvent('download', { timeout: 5000 }), p.getByRole('button', { name: 'Tasks (CSV)' }).click()]); assert.equal(d.suggestedFilename(), 'sherzod-daily-tasks.csv'); assert.match(readFileSync(await d.path(), 'utf8'), /Telefon vazifasi/); });
-await step('phone notices and no sideways scroll', async () => { assert.match(await p.locator('main').innerText(), /stored only on this device/); await go('assistant'); assert.match(await p.locator('main').innerText(), /not available in the phone version/);
+await step('phone notices and no sideways scroll', async () => { assert.match(await p.locator('main').innerText(), /stored only on this device/); 
   for (const id of ['dashboard','tasks','planner','calendar','goals','habits','focus','exams','notes','analytics','reports','assistant','preferences']) { await go(id); const w = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert.ok(w <= 0, id + ' ' + w); } });
+await step('gemini helper copies the chosen records', async () => { await go('assistant'); await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: new URL(url).origin });
+  await ctx.route('https://gemini.google.com/**', r => r.fulfill({ contentType: 'text/html', body: 'ok' }));
+  const link = p.getByRole('link', { name: 'Ask in Gemini' }); assert.equal(await link.getAttribute('aria-disabled'), 'true'); assert.equal(await p.getByRole('button', { name: 'Copy only' }).isDisabled(), true);
+  await p.getByRole('button', { name: 'Plan my day' }).click(); const shown = await p.getByLabel('Text to copy').inputValue(); assert.match(shown, /Make a realistic plan/); assert.match(shown, /Telefon vazifasi/); assert.doesNotMatch(shown, /Recent mistakes/);
+  const [tab] = await Promise.all([ctx.waitForEvent('page'), link.click()]); assert.equal(tab.url(), 'https://gemini.google.com/app'); await tab.close(); await p.bringToFront();
+  await p.getByText('Copied. In Gemini').waitFor({ timeout: 4000 }); assert.equal(await p.evaluate(() => navigator.clipboard.readText()), shown);
+  await p.getByText('Add today’s tasks').click(); await p.getByText('See what will be copied').click(); assert.doesNotMatch(await p.getByLabel('Text to copy').inputValue(), /Telefon vazifasi/);
+  await p.getByRole('button', { name: 'Explain my mistakes' }).click(); assert.match(await p.getByLabel('Text to copy').inputValue(), /Recent mistakes/);
+  await p.screenshot({ path: `${shot}/gemini.png` }); });
 await step('no errors, no outside requests', async () => { assert.deepEqual(errors, []); assert.deepEqual(outside, []); });
 await browser.close(); server.close();
