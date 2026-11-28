@@ -123,6 +123,14 @@ await step('sidebar stays still while candles move', async () => { for (const [w
     for (let i = 0; i < 14; i++) { await p.waitForTimeout(170); seen.add(await p.evaluate(() => { const s = document.querySelector('.side'), c = document.querySelector('.collapse').getBoundingClientRect(), n = s.querySelector('nav').getBoundingClientRect(); return JSON.stringify([s.scrollHeight - s.clientHeight, c.top, c.width, n.height, n.width, s.querySelector('nav').clientWidth]); })); }
     assert.equal(seen.size, 1, [...seen].join(' ')); assert.equal(JSON.parse([...seen][0])[0], 0); const box = await p.locator('.collapse').boundingBox(); assert.ok(box.y + box.height <= h); await p.screenshot({ path: `${shot}/side-${h}.png` }); }
   await p.setViewportSize({ width: 1366, height: 900 }); });
+await step('reminders pop up one by one at their time', async () => { if ((await p.locator('.top .lang').innerText()) === 'EN') { await p.locator('.top .lang').click(); await p.clock.runFor(300); }
+  await p.clock.setSystemTime(new Date('2027-02-10T06:00:00Z')); await p.clock.runFor(20000); await nav('dashboard'); await p.clock.runFor(8000);
+  for (const [name, start] of [['Missed one', '10:00'], ['First bell', '11:03'], ['Second bell', '11:06']]) { await p.locator('.top .new').click(); await modal.getByLabel('Task title').fill(name); await modal.getByLabel('Start time').fill(start); await modal.getByRole('button', { name: 'Save task' }).click(); await p.clock.runFor(300); }
+  const bell = n => p.locator('.toast', { hasText: `${n}: Starting now` }).count();
+  await p.clock.runFor(10000); assert.deepEqual([await bell('Missed one'), await bell('First bell'), await bell('Second bell')], [0, 0, 0]);
+  await p.clock.setSystemTime(new Date('2027-02-10T06:03:01Z')); await p.clock.runFor(5100); assert.deepEqual([await bell('First bell'), await bell('Second bell')], [1, 0]);
+  await p.clock.setSystemTime(new Date('2027-02-10T06:06:01Z')); await p.clock.runFor(5100); assert.deepEqual([await bell('First bell'), await bell('Second bell')], [0, 1]);
+  assert.equal(await p.locator('.toast', { hasText: /Daily review|Plan your day|overdue/ }).count(), 0); });
 await step('mobile layout has no sideways scroll', async () => {
   await p.setViewportSize({ width: 390, height: 800 });
   for (const id of ['dashboard','tasks','planner','calendar','goals','habits','focus','exams','notes','analytics','reports','assistant','preferences']) { await p.evaluate(h => { location.hash = h; }, id); await p.clock.runFor(400); await p.waitForTimeout(60); const w = await p.evaluate(() => document.documentElement.scrollWidth); assert.ok(w <= 390, `${id} is ${w}px wide`); if (['dashboard','calendar','planner','focus','exams','preferences'].includes(id)) await p.screenshot({ path: `${shot}/m-${id}.png` }); }

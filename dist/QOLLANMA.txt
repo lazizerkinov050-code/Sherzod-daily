@@ -42,7 +42,7 @@ Kerak bo'ladi:
 6. Play Console'dagi "App signing" bo'limidan SHA-256 barmoq izini nusxalab, assetlinks.json ichiga qo'shing.
    Faylni sayt ichida .well-known/assetlinks.json manziliga joylab, saytni qayta yuklang.
    Aks holda ilova tepasida brauzer manzil qatori ko'rinib qoladi.
-7. Do'kon sahifasini to'ldiring: nom, tavsif, belgi (icon-512.png), 1024x500 rasm, telefon skrinshotlari,
+7. Do'kon sahifasini to'ldiring: nom, tavsif, belgi (sunset-512.png), 1024x500 rasm, telefon skrinshotlari,
    maxfiylik havolasi (https://SAYTINGIZ/privacy.html), Data safety va yosh reytingi so'rovnomalari.
 8. 12 sinovchi 14 kun qatnashgach, "Production access" so'rang.
 

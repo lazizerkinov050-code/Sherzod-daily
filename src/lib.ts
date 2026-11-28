@@ -20,7 +20,7 @@ export type Settings = {
   id: string; name: string; avatar: string; lang: 'en'|'uz'; tz: string; dateFmt: string; h24: boolean;
   theme: 'system'|'light'|'dark'; bg: string; accent: string; weekStart: number; cats: Tag[]; pris: Tag[];
   dayStart: string; dayEnd: string; planAt: string; reviewAt: string; weeklyDay: number;
-  nDeadline: boolean; nOverdue: boolean; nStart: boolean; nPlan: boolean; nReview: boolean; nWeekly: boolean; sound: boolean; goalIelts: number; goalSat: number;
+  nDeadline: boolean; nOverdue: boolean; nStart: boolean; nPlan: boolean; nReview: boolean; nWeekly: boolean; rules: number; sound: boolean; goalIelts: number; goalSat: number;
   clear: number; focus: number; short: number; long: number; widgets: string[]; hidden: string[]; collapsed: boolean;
 };
 export type Notice = { key: string; at: number; title: string; body: string; read: boolean; go: string };
@@ -33,10 +33,13 @@ export const DEFAULTS: Settings = {
   cats: ['Study','Work','Health','Personal','Finance','Family'].map((name, i) => ({ id: name.toLowerCase(), name, color: CAT_COLORS[i] })),
   pris: [ {id:'low',name:'Low',color:'#7c8698'}, {id:'medium',name:'Medium',color:'#2a78d6'}, {id:'high',name:'High',color:'#d9730d'}, {id:'critical',name:'Critical',color:'#d03b3b'} ],
   dayStart: '07:00', dayEnd: '23:00', planAt: '08:00', reviewAt: '21:30', weeklyDay: 0,
-  nDeadline: true, nOverdue: true, nStart: true, nPlan: true, nReview: true, nWeekly: true, sound: true,
+  nDeadline: false, nOverdue: false, nStart: true, nPlan: false, nReview: false, nWeekly: false, rules: 2, sound: true,
   focus: 25, short: 5, long: 15, goalIelts: 8, goalSat: 1500,
   widgets: ['today','study','ribbon','rates','counts','chart','agenda','deadlines','goals','habits'], hidden: [], collapsed: false,
 };
+
+// Only what the user set rings by default. Settings saved before that rule get the automatic reminders switched off once.
+export const readSettings = (saved?: Partial<Settings>): Settings => ({ ...DEFAULTS, ...saved, ...(saved && saved.rules !== DEFAULTS.rules ? { nDeadline: false, nOverdue: false, nPlan: false, nReview: false, nWeekly: false, rules: DEFAULTS.rules } : {}) });
 
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 export const pad = (n: number) => String(n).padStart(2, '0');
@@ -239,5 +242,9 @@ export const dueNotices = (tasks: Task[], events: Ev[], S: Settings, now: number
   if (S.nPlan) push(`plan:${today}`, epoch(today, S.planAt, tz), tr('Plan your day'), tr('Choose what matters most today.'), 'planner', 5 * 36e5);
   if (S.nReview) push(`review:${today}`, epoch(today, S.reviewAt, tz), tr('Daily review'), tr('Write down what went well and what to improve.'), 'planner');
   if (S.nWeekly && dow(today) === S.weeklyDay) push(`week:${today}`, epoch(today, S.reviewAt, tz), tr('Weekly review'), tr('Look back at your week.'), 'reports');
-  return out;
+  // A reminder set for the start time itself replaces the "Starting now" notice for the same item.
+  const set = new Set(out.filter(n => /^[re]:/.test(n.key)).map(n => `${n.key.split(':')[1]}:${n.at}`));
+  return out.filter(n => !/^e?s:/.test(n.key) || !set.has(`${n.key.split(':')[1]}:${n.at}`));
 };
+// Only reminders that have just come due pop up, oldest first. Older ones (the app was closed) are just listed.
+export const popups = (fresh: Due[], now: number) => fresh.filter(n => now - n.at < 10 * 6e4).sort((x, y) => x.at - y.at);

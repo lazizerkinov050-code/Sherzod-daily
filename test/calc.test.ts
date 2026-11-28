@@ -59,6 +59,16 @@ test('reminders', () => {
   assert.deepEqual(keys(at('2026-11-27', '09:00')), []);
   assert.equal(L.dueNotices([{ ...t, doneAt: 1 }], [], S, at('2026-11-26', '14:55'), s => s).some(n => n.key.startsWith('r:')), false);
 });
+test('only what was set rings, once each, and old ones stay quiet', () => {
+  const t = T({ title: 'x', date: '2026-11-26', start: '15:00', reminders: [0] }), now = at('2026-11-26', '15:01');
+  assert.deepEqual(L.dueNotices([t], [], L.DEFAULTS, now, s => s).map(n => n.key[0]), ['r']);
+  assert.deepEqual(L.dueNotices([{ ...t, reminders: [] }], [], L.DEFAULTS, now, s => s).map(n => n.key[0]), ['s']);
+  const old = L.readSettings({ nPlan: true, nReview: true, nOverdue: true, nStart: false, rules: undefined });
+  assert.deepEqual([old.nPlan, old.nReview, old.nOverdue, old.nStart, old.rules], [false, false, false, false, 2]);
+  assert.equal(L.readSettings({ nPlan: true, rules: 2 }).nPlan, true); assert.equal(L.readSettings().nPlan, false);
+  const due = [3, 40, 1, 700].map(m => ({ key: String(m), at: now - m * 6e4, title: '', body: '', go: '' }));
+  assert.deepEqual(L.popups(due, now).map(n => n.key), ['3', '1']);
+});
 test('free time and CSV safety', () => {
   assert.deepEqual(L.freeSlots([[600, 660], [630, 700], [900, 960]], 420, 1380), [[420, 600], [700, 900], [960, 1380]]);
   assert.match(L.csv([['=1+1', 'a,b', -5]]), /'=1\+1,"a,b",-5/);

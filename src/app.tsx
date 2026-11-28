@@ -86,7 +86,7 @@ function Root() {
   const [noteId, setNoteId] = useState(''); const [burst, setBurst] = useState(0);
   const toastId = useRef(0);
 
-  const S = useMemo<Settings>(() => ({ ...L.DEFAULTS, ...(data.settings.main as any) }), [data.settings.main]);
+  const S = useMemo<Settings>(() => L.readSettings(data.settings.main as any), [data.settings.main]);
   const lists = useMemo(() => ({
     tasks: Object.values(data.tasks) as Task[], events: Object.values(data.events) as Ev[], goals: Object.values(data.goals) as L.Goal[],
     habits: Object.values(data.habits) as L.Habit[], sessions: Object.values(data.sessions) as L.Session[], notes: Object.values(data.notes) as L.Note[],
@@ -99,8 +99,8 @@ function Root() {
 
   const toast = useCallback((msg: string, undo?: () => void) => {
     const id = ++toastId.current;
-    setToasts(x => [...x.slice(-2), { id, msg, undo }]);
-    setTimeout(() => setToasts(x => x.filter(y => y.id !== id)), undo ? 7000 : 4000);
+    setToasts(x => [...x.slice(-4), { id, msg, undo }]);
+    setTimeout(() => setToasts(x => x.filter(y => y.id !== id)), undo ? 7000 : 5000);
   }, []);
   const go = useCallback((p: string) => { setPage(p); setDrawer(false); try { history.replaceState(null, '', '#' + p); } catch { /* hash is optional */ } window.scrollTo(0, 0); }, []);
 
@@ -212,11 +212,11 @@ function Root() {
       // Remember a key for longer than the widest reminder window, so nothing fires twice.
       const keep = [...(doc.seen || []).filter((x: any) => at - x.at < 9 * 864e5), ...fresh.map(n => ({ k: n.key, at: n.at }))];
       store.put('settings', { id: 'notices', list, seen: keep } as any);
-      if (fresh.length > 2) toast(`${t('New notifications')}: ${fresh.length}`); else fresh.forEach(n => toast(`${n.title}: ${n.body}`));
-      fresh.slice(0, 3).forEach(n => systemNotice(n.title, n.body, n.key));
-      if (S.sound) beep();
+      const pop = L.popups(fresh, at);
+      pop.forEach(n => { toast(`${n.title}: ${n.body}`); systemNotice(n.title, n.body, n.key); });
+      if (pop.length && S.sound) beep();
     };
-    const first = setTimeout(check, 600); const h = setInterval(check, 15000);
+    const first = setTimeout(check, 600); const h = setInterval(check, 5000);
     document.addEventListener('visibilitychange', check);
     return () => { clearTimeout(first); clearInterval(h); document.removeEventListener('visibilitychange', check); };
   }, [ready, data.tasks, data.events, S, tz, t, toast]);

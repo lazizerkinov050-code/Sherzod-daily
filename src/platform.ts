@@ -3,7 +3,7 @@ declare const __STANDALONE__: boolean;
 export const STANDALONE = __STANDALONE__;
 // Android only allows notifications through the service worker.
 export const showSystemNotice = (title: string, body: string, tag = '') => {
-  const viaWorker = () => navigator.serviceWorker?.ready.then(r => r.showNotification(title, { body, tag, icon: 'icon-192.png' })).catch(() => {});
+  const viaWorker = () => navigator.serviceWorker?.ready.then(r => r.showNotification(title, { body, tag, icon: 'sunset-192.png' })).catch(() => {});
   if (STANDALONE && navigator.serviceWorker) { void viaWorker(); return; }
   try { new Notification(title, { body, tag }); } catch { /* the in-app notice is already shown */ }
 };
